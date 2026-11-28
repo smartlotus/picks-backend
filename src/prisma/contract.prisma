@@ -1,0 +1,105 @@
+// use prisma-8
+//
+// Picks backend data contract.
+// One user = one sync token (see src/lib/auth.ts). All sync data is stored
+// generically in SyncRecord so the iOS apps can sync any collection without
+// a backend change per field. The concrete iOS shapes live in
+// docs/data-models.md and are stored verbatim in SyncRecord.data (Json).
+
+model User {
+  id          Uuid    @id @onCreate(uuid(7))
+  email       String? @unique
+  displayName String?
+  createdAt   temporal.CreatedAt
+  updatedAt   temporal.UpdatedAt
+
+  tokens      AuthToken[]
+  syncRecords SyncRecord[]
+  feedback    Feedback[]
+}
+
+model AuthToken {
+  id         Uuid   @id @onCreate(uuid(7))
+  user       User   @relation(fields: [userId], references: [id])
+  userId     Uuid
+  // SHA-256 hex of the token. The plaintext token is shown once, at
+  // registration/rotation, and is never stored.
+  tokenHash  String @unique
+  deviceId   String?
+  deviceName String?
+  app        String?
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  temporal.CreatedAt
+  updatedAt  temporal.UpdatedAt
+
+  @@index([userId])
+}
+
+model SyncRecord {
+  id         Uuid   @id @onCreate(uuid(7))
+  user       User   @relation(fields: [userId], references: [id])
+  userId     Uuid
+  // pickbank | pickplan | pickup
+  app        String
+  // e.g. transactions, categories, wallets, tags, budgets, recurringRules,
+  // todos, entries, aiEntries (see docs/data-models.md for the full list)
+  collection String
+  // Client-side UUID of the record (the iOS model's `id`).
+  recordId   String
+  // The iOS model's JSON, verbatim. Never store API keys here.
+  data       Json(storage: jsonb)
+  version    Int    @default(1)
+  deletedAt  DateTime?
+  createdAt  temporal.CreatedAt
+  updatedAt  temporal.UpdatedAt
+
+  @@unique([userId, app, collection, recordId])
+  @@index([userId, app, updatedAt])
+}
+
+model Feedback {
+  id           Uuid    @id @onCreate(uuid(7))
+  user         User?   @relation(fields: [userId], references: [id])
+  userId       Uuid?
+  // pickbank | pickplan | pickup | website
+  app          String
+  category     String  @default("general")
+  message      String
+  contactEmail String?
+  // new | reviewed | resolved
+  status       String  @default("new")
+  createdAt    temporal.CreatedAt
+  updatedAt    temporal.UpdatedAt
+
+  @@index([app, status])
+  @@index([createdAt])
+}
+
+model AppConfig {
+  key       String @id
+  // global | pickbank | pickplan | pickup | website
+  scope     String
+  value     Json(storage: jsonb)
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([scope])
+}
+
+model AppVersion {
+  id                  Uuid    @id @onCreate(uuid(7))
+  // pickbank | pickplan | pickup
+  app                 String
+  platform            String  @default("ios")
+  latestVersion       String
+  minSupportedVersion String
+  releaseNotes        String  @default("")
+  downloadUrl         String  @default("")
+  forceUpdate         Boolean @default(false)
+  publishedAt         DateTime @default(now())
+  createdAt           temporal.CreatedAt
+  updatedAt           temporal.UpdatedAt
+
+  @@unique([app, platform])
+}
