@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ddd9662f9898d0c6331fca07cc42278dcccecbcff2605a2452036f8a9ca79353'>;
+  StorageHashBase<'e59137fe7687813e3002af8455c444a659dd51f22193f48d715aeda42250867b'>;
 export type ExecutionHash =
-  ExecutionHashBase<'9df0835c881d1494a5359b26a79e18fda0a503dcb1b34de20aa6f16f9e8c9825'>;
+  ExecutionHashBase<'e1def9fbfff5340de18c016773f05d599d9686370cf85b4d4141a7b78f152802'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -353,6 +353,17 @@ export namespace Models {
     user: public_User | null;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_PairingCode = {
+    codeHash: FieldOutputTypes['public']['PairingCode']['codeHash'];
+    createdAt: FieldOutputTypes['public']['PairingCode']['createdAt'];
+    expiresAt: FieldOutputTypes['public']['PairingCode']['expiresAt'];
+    id: FieldOutputTypes['public']['PairingCode']['id'];
+    updatedAt: FieldOutputTypes['public']['PairingCode']['updatedAt'];
+    usedAt: FieldOutputTypes['public']['PairingCode']['usedAt'];
+    userId: FieldOutputTypes['public']['PairingCode']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_SyncRecord = {
     app: FieldOutputTypes['public']['SyncRecord']['app'];
     collection: FieldOutputTypes['public']['SyncRecord']['collection'];
@@ -374,9 +385,10 @@ export namespace Models {
     id: FieldOutputTypes['public']['User']['id'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     feedback: public_Feedback[];
+    pairingCodes: public_PairingCode[];
     syncRecords: public_SyncRecord[];
     tokens: public_AuthToken[];
-    readonly [RelationKeys]?: 'feedback' | 'syncRecords' | 'tokens';
+    readonly [RelationKeys]?: 'feedback' | 'pairingCodes' | 'syncRecords' | 'tokens';
   };
 }
 
@@ -386,6 +398,7 @@ export declare const models: {
     AppVersion: Models.public_AppVersion;
     AuthToken: Models.public_AuthToken;
     Feedback: Models.public_Feedback;
+    PairingCode: Models.public_PairingCode;
     SyncRecord: Models.public_SyncRecord;
     User: Models.public_User;
   };
@@ -746,6 +759,86 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly PairingCode: {
+              columns: {
+                readonly codeHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly usedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['codeHash'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'PairingCode_expiresAt_idx_6b6b8c10';
+                  readonly prefix: 'PairingCode_expiresAt_idx';
+                  readonly columns: readonly ['expiresAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PairingCode_userId_idx_a489d58a';
+                  readonly prefix: 'PairingCode_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PairingCode';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly SyncRecord: {
               columns: {
                 readonly app: {
@@ -907,6 +1000,10 @@ type ContractBase = Omit<
     };
     readonly AuthToken: { readonly namespace: 'public' & NamespaceId; readonly model: 'AuthToken' };
     readonly Feedback: { readonly namespace: 'public' & NamespaceId; readonly model: 'Feedback' };
+    readonly PairingCode: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PairingCode';
+    };
     readonly SyncRecord: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'SyncRecord';
@@ -1200,6 +1297,78 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly PairingCode: {
+            readonly fields: {
+              readonly codeHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly expiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly usedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PairingCode';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly codeHash: { readonly column: 'codeHash' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly id: { readonly column: 'id' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly usedAt: { readonly column: 'usedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly SyncRecord: {
             readonly fields: {
               readonly app: {
@@ -1319,6 +1488,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'Feedback';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly pairingCodes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PairingCode';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -1537,6 +1717,43 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Feedback';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'PairingCode';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'PairingCode';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'PairingCode';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
