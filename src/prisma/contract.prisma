@@ -16,6 +16,7 @@ model User {
   tokens      AuthToken[]
   syncRecords SyncRecord[]
   feedback    Feedback[]
+  pairingCodes PairingCode[]
 }
 
 model AuthToken {
@@ -74,6 +75,22 @@ model Feedback {
 
   @@index([app, status])
   @@index([createdAt])
+}
+
+model PairingCode {
+  id        Uuid   @id @onCreate(uuid(7))
+  user      User   @relation(fields: [userId], references: [id])
+  userId    Uuid
+  // SHA-256 hex of the 6-digit pairing code. The plaintext code is shown
+  // once, on the already-authed device, and is never stored.
+  codeHash  String @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model AppConfig {

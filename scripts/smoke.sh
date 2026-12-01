@@ -5,8 +5,11 @@
 #   test record -> pull (returns it) -> feedback.
 # Usage: BASE_URL=http://localhost:3000 bash scripts/smoke.sh
 # Creates one throwaway user + one test record under
-# pickbank/transactions (recordId "smoke-test-record"). Safe to re-run:
-# the push upserts the same record with a higher version.
+# pickbank/transactions (recordId "smoke-test-record"), then deletes the
+# account at the end, so the database is left clean. The email is unique
+# per run: since v1.1, registering with an already-registered email needs
+# a pairing code, so a fixed email would fail on the second run.
+# Safe to re-run.
 set -euo pipefail
 
 BASE_URL="${BASE_URL:-http://localhost:3000}"
@@ -29,9 +32,10 @@ echo "== GET /v1/versions/pickbank?current=1.0.0 =="
 curl -sS "$BASE_URL/v1/versions/pickbank?current=1.0.0" | jq_or_cat
 
 echo "== POST /v1/auth/register =="
+SMOKE_EMAIL="smoke-test-$(date +%s)@picks.ccwu.cc"
 REGISTER_JSON=$(curl -sS -X POST "$BASE_URL/v1/auth/register" \
   -H 'Content-Type: application/json' \
-  -d '{"email":"smoke-test@picks.ccwu.cc","deviceId":"smoke-test-device","deviceName":"smoke-test","app":"pickbank"}')
+  -d "{\"email\":\"$SMOKE_EMAIL\",\"deviceId\":\"smoke-test-device\",\"deviceName\":\"smoke-test\",\"app\":\"pickbank\"}")
 echo "$REGISTER_JSON" | jq_or_cat
 TOKEN=$(printf '%s' "$REGISTER_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
 if [ -z "$TOKEN" ]; then echo "ERROR: no token in register response" >&2; exit 1; fi
@@ -57,5 +61,9 @@ echo "== POST /v1/feedback =="
 curl -sS -X POST "$BASE_URL/v1/feedback" \
   -H 'Content-Type: application/json' \
   -d '{"app":"pickbank","category":"smoke-test","message":"smoke test feedback, please ignore"}' | jq_or_cat
+
+echo "== DELETE /v1/auth/account (clean up the throwaway user) =="
+curl -sS -X DELETE "$BASE_URL/v1/auth/account" \
+  -H "Authorization: Bearer $TOKEN" | jq_or_cat
 
 echo "SMOKE OK"

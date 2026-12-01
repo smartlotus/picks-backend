@@ -86,5 +86,9 @@ export function isValidEmail(email: string): boolean {
 }
 
 export function isValidCollectionName(name: string): boolean {
-  return /^[a-z][a-z0-9_]{0,63}$/.test(name);
+  // Letters (either case — the allowlist itself uses camelCase names like
+  // categoryLimits and chatHistory), digits and underscores only. This
+  // still blocks injection-shaped names. v1.0 only allowed lowercase here,
+  // which silently rejected every camelCase collection in the allowlist.
+  return /^[a-zA-Z][a-zA-Z0-9_]{0,63}$/.test(name);
 }

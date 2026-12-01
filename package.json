@@ -21,7 +21,8 @@
     "migration:plan": "prisma migration plan",
     "migration:show": "prisma migration show",
     "migration:status": "prisma migration status",
-    "start": "node dist/server.mjs"
+    "start": "node dist/server.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.5",
@@ -41,7 +42,8 @@
     "prisma": "8.0.0-rc.35",
     "tsdown": "^0.23.1",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "effect": "4.1.4",

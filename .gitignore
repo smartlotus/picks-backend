@@ -5,3 +5,4 @@ dist/
 /.prisma-composer
 .prisma-composer/
 .alchemy/
+backups/
